@@ -1,0 +1,50 @@
+# Setting Up the Gainsight Repository
+
+It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. If you have already cloned the repository without the `--recursive` flag, you can run the following command to clone the submodules:
+
+```bash
+git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
+git submodule update --init --recursive
+```
+
+## Docker Installation
+
+Docker is the preferred method of running this project.
+This project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
+It is assumed that you are running a *nix-based operation system of the x86_64 architecture with an NVIDIA GPU from anywhere between the Kepler and Hopper architectures.
+Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
+
+After installing Docker and the NVIDIA Container Toolkit, you can build the Docker image by running the following command. 
+
+```bash
+DOCKER_BUILDKIT=1 docker build --target base -t gainsight:base --ssh default=[PATH TO SSH PRIVATE KEY] .
+```
+
+Note that you will need to replace `[PATH TO SSH PRIVATE KEY]` with the path to your SSH private key that can grant you access to this repository.
+The build process will take about 10 minutes and requires about 33 GB of disk space.
+
+After building the Docker image, you can run the Docker container and interact with the tool by running the following command:
+
+```bash
+docker run --gpus all -it --rm gainsight:base
+```
+
+## Conda Installation
+
+> [!Warning]
+> This installation method is considered deprecated and is not recommended for use. It is not guarenteed to work on almost any system other than the one it was originally developed on.
+
+This project uses conda to manage dependencies. To install the necessary dependencies, run the following commands:
+
+```bash
+conda env create -f environment.yml
+conda activate mem_profiler
+```
+
+The environment will contain version 11.8 of the NVIDIA CUDA Toolkit.
+
+After installing the environment, you can setup relevant environment variables by running the following command:
+
+```bash
+source setup.sh
+```
