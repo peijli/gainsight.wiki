@@ -46,6 +46,27 @@ docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
 cd /gainsight && conda activate gainsight
 ```
 
+### Extra Data and Workload Downloads
+
+The Docker image does not contain all the data necessary to run the workloads under `workloads/accel-sim-benchmarks`. To download the necessary data, run the following command:
+
+```bash
+cd /gainsight/workloads/accel-sim-benchmarks
+make data -C ./src
+rm -rf all.gpgpu-sim-app-data.tgz
+``` 
+
+In the meantime, there are additional sample CUDA programs that can be downloaded to test the profiler. To download these programs, run the following command:
+
+```bash
+# Get CUDA samples manually to reduce size of Docker images
+cd /gainsight/workloads
+wget https://github.com/NVIDIA/cuda-samples/archive/refs/tags/v11.8.tar.gz
+tar -xzvf v11.8.tar.gz && rm -rf v11.8.tar.gz
+cd /gainsight/workloads/cuda-samples-11.8
+make -j$(nproc)
+```
+ 
 ## Cloning the Repository for Development
 
 It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. If you have already cloned the repository without the `--recursive` flag, you can run the following command to clone the submodules:
