@@ -1,3 +1,7 @@
+---
+title: NVBit Tracer
+---
+
 # Instructions on using tracer tool for Accel-sim
 
 * First insall the nvbit tool:
