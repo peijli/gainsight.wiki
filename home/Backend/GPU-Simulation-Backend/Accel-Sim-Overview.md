@@ -206,7 +206,7 @@ For a true validation, you should attempt correlating the fully-scaled set of ap
 
 ## AccelWattch Overview
 
-![AccelWattch Overview](https://github.com/VijayKandiah/accel-sim.github.io/blob/master/assets/img/accelwattch-flowchart.svg)
+![AccelWattch Overview](https://raw.githubusercontent.com/VijayKandiah/accel-sim.github.io/refs/heads/master/assets/img/accelwattch-flowchart.svg)
 
 1. **Running AccelWattch SASS SIM**: To run *the simple example from bullet 1* with AccelWattch power estimations enabled using the *AccelWattch SASS SIM* model,
 ```bash
