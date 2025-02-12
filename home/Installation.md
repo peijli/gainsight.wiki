@@ -35,7 +35,7 @@ cd /gainsight && conda activate gainsight
 ## Pulling a Prebuilt Docker Image
 
 > [!Warning]
-> This method is not recommended for use as the prebuilt Docker image is not guaranteed to be up-to-date.
+> This method is not recommended for use as the prebuilt Docker image is NOT up-to-date. Maybe this will change in the future if I get some sort of CI/CD pipeline set up.
 
 A prebuilt Docker image is available on Stanford GitLab at [`scr.svc.stanford.edu/tambe-lab/gainsight:latest`](https://code.stanford.edu/tambe-lab/gainsight/container_registry/481).
 To pull the prebuilt Docker image, run the following command.
