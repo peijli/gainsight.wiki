@@ -32,6 +32,23 @@ docker run --gpus all -it --rm gainsight:base
 cd /gainsight && conda activate gainsight
 ```
 
+## Pulling a Prebuilt Docker Image
+
+> [!Warning]
+> This method is not recommended for use as the prebuilt Docker image is not guaranteed to be up-to-date.
+
+A prebuilt Docker image is available on Stanford GitLab at [`scr.svc.stanford.edu/tambe-lab/gainsight:latest`](https://code.stanford.edu/tambe-lab/gainsight/container_registry/481).
+To pull the prebuilt Docker image, run the following command.
+Note that you will need a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) to log in to the Stanford GitLab container registry.
+
+```bash
+docker login scr.svc.stanford.edu
+# Enter your SUNet ID and generated personal access token when prompted
+docker pull scr.svc.stanford.edu/tambe-lab/gainsight:latest
+docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
+cd /gainsight && conda activate gainsight
+```
+
 ## Conda Installation
 
 > [!Warning]
