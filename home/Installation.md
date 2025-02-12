@@ -68,3 +68,9 @@ After installing the environment, you can setup relevant environment variables b
 ```bash
 source setup.sh
 ```
+
+After you are done using the environment, you can deactivate it by running the following command:
+
+```bash
+source deactivate.sh
+```
