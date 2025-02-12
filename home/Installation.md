@@ -3,7 +3,9 @@
 It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. If you have already cloned the repository without the `--recursive` flag, you can run the following command to clone the submodules:
 
 ```bash
+# If cloning for the first time
 git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
+# If you have already cloned the repository
 git submodule update --init --recursive
 ```
 
@@ -23,10 +25,11 @@ DOCKER_BUILDKIT=1 docker build --target base -t gainsight:base --ssh default=[PA
 Note that you will need to replace `[PATH TO SSH PRIVATE KEY]` with the path to your SSH private key that can grant you access to this repository.
 The build process will take about 10 minutes and requires about 33 GB of disk space.
 
-After building the Docker image, you can run the Docker container and interact with the tool by running the following command:
+After building the Docker image, you can run the Docker container and interact with the tool by running the following commands:
 
 ```bash
 docker run --gpus all -it --rm gainsight:base
+cd /gainsight && conda activate gainsight
 ```
 
 ## Conda Installation
