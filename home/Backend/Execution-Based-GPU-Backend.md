@@ -14,7 +14,7 @@ The `backends/ncu-nvbit/launch_ncu.py` script controls the execution for both th
 
 ```bash
 # Assuming working directory is the root of the repository
-python3 backend/ncu-nvbit/launch_ncu.py --ncu --nvbit [application] [arguments]
+python3 backend/python-scripts/launch_ncu.py --ncu --nvbit [application] [arguments]
 ```
 
 The script will run the application with the NVIDIA Nsight Compute CLI and NVBit, and save the Nsight Compute report to the `logs` directory. The script will also save the NVBit report to the `logs` directory if the `--nvbit` flag is used.
@@ -31,8 +31,8 @@ If you are running a Python script (i.e., a `.py` file) there are two ways to ru
 
 ```bash
 # Assuming working directory is the root of the repository
-python3 backend/ncu-nvbit/launch_ncu.py --ncu --nvbit python3 [script].py [arguments]
-python3 backend/ncu-nvbit/launch_ncu.py --ncu --nvbit [script].py [arguments]
+python3 backend/python-scripts/launch_ncu.py --ncu --nvbit python3 [script].py [arguments]
+python3 backend/python-scripts/launch_ncu.py --ncu --nvbit [script].py [arguments]
 ```
 
 Both commands will infer the correct Python interpreter to use with the `sys.executable` attribute in the script.
@@ -78,7 +78,6 @@ sys     1m6.090s
 Train Epoch: 1 [0/60000 (0%)]   Loss: 2.299824
 
 Test set: Average loss: 2.3642, Accuracy: 1053/10000 (11%)
-
 
 real    0m4.671s
 user    0m10.162s

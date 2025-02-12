@@ -4,6 +4,13 @@
 
 This repository contains the source code for the Gainsight project, which aims to profile memory access patterns in machine learning workloads to align program behavior with the characteristics of gain cell memories and other forms of emerging on-chip memory.
 
+## Quick Start
+
+- Refer to the [installation guide](/home/Installation) for instructions on how to set up the project.
+- Refer to the [backend documentation](/home/Backend) for instructions on how to use the backend to profile memory access patterns.
+    - To profile a workload using a physical GPU, refer to the [execution-based backend documentation](/home/Backend/Execution-Based-GPU-Backend).
+    - To profile a workload using the Accel-Sim GPU simulation, refer to the [simulation-based backend documentation](/home/Backend/GPU-Simulation-Backend).
+
 ## Abstract
 
 The surging memory demands for AI workloads necessitate higher density on chip storage surpassing that offered by current SRAM technology. 
@@ -19,7 +26,7 @@ Currently supported backends include:
 
 - `accel-sim`: A modified version of the Accel-Sim framework to simulate SASS traces from disassembled CUDA kernels to acquire fine-grained memory access information for the most precise profiling results. Slowdown of 6-7 orders of magnitude compared to real-time execution.
 - `ncu-cli`: Custom scripts to execute NVIDIA's Nsight Compute CLI tool to profile CUDA kernels and acquire memory access information. Slowdown of 1-2 orders of magnitude compared to execution without profiling.
-- `esp-systolic-array`: **TODO**: Use the SystemC model of a systolic array to simulate memory access patterns.
+- `python-scripts`: Custom Python scripts to work with the two aforementioned backends.
 
 ### Data Processing Frontend
 

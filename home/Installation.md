@@ -1,17 +1,21 @@
 # Setting Up the Gainsight Repository
 
-It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. If you have already cloned the repository without the `--recursive` flag, you can run the following command to clone the submodules:
-
-```bash
-# If cloning for the first time
-git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
-# If you have already cloned the repository
-git submodule update --init --recursive
-```
-
 ## Docker Installation
 
 Docker is the preferred method of running this project.
+
+### Tambe Lab Server
+
+If you are working on either `tambe-server-1` or `tambe-server-2`, you can skip the Docker build process and create containers directly from the prebuilt, locally hosted Docker image.
+Note that the `--gpus all` flag is required to enable GPU acceleration, and the `--rm` flag is optional but recommended to remove the container after it is stopped; the `--it` flag is required to interact with the container through the terminal.
+
+```bash
+docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
+# The working directory is /gainsight and the gainsight conda environment is already activated
+```
+
+### Building the Docker Image on Other Systems
+
 This project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
 It is assumed that you are running a *nix-based operation system of the x86_64 architecture with an NVIDIA GPU from anywhere between the Kepler and Hopper architectures.
 Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
@@ -19,20 +23,13 @@ Please refer to the [official Docker documentation](https://docs.docker.com/engi
 After installing Docker and the NVIDIA Container Toolkit, you can build the Docker image by running the following command. 
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --target base -t gainsight:base --ssh default=[PATH TO SSH PRIVATE KEY] .
+DOCKER_BUILDKIT=1 docker build --target base -t scr.svc.stanford.edu/tambe-lab/gainsight --ssh default=[PATH TO SSH PRIVATE KEY] .
 ```
 
 Note that you will need to replace `[PATH TO SSH PRIVATE KEY]` with the path to your SSH private key that can grant you access to this repository.
 The build process will take about 10 minutes and requires about 33 GB of disk space.
 
-After building the Docker image, you can run the Docker container and interact with the tool by running the following commands:
-
-```bash
-docker run --gpus all -it --rm gainsight:base
-cd /gainsight && conda activate gainsight
-```
-
-## Pulling a Prebuilt Docker Image
+### Pulling a Prebuilt Docker Image
 
 > [!Warning]
 > This method is not recommended for use as the prebuilt Docker image is NOT up-to-date. Maybe this will change in the future if I get some sort of CI/CD pipeline set up.
@@ -47,6 +44,17 @@ docker login scr.svc.stanford.edu
 docker pull scr.svc.stanford.edu/tambe-lab/gainsight:latest
 docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
 cd /gainsight && conda activate gainsight
+```
+
+## Cloning the Repository for Development
+
+It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. If you have already cloned the repository without the `--recursive` flag, you can run the following command to clone the submodules:
+
+```bash
+# If cloning for the first time
+git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
+# If you have already cloned the repository
+git submodule update --init --recursive
 ```
 
 ## Conda Installation
