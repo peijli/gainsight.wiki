@@ -14,7 +14,9 @@ docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
 # The working directory is /gainsight and the gainsight conda environment is already activated
 ```
 
-### Building the Docker Image on Other Systems
+<!-- TODO: Setup CI/CD workflow to enable automatic build post commit hook -->
+
+### Building the Docker Image
 
 This project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
 It is assumed that you are running a *nix-based operation system of the x86_64 architecture with an NVIDIA GPU from anywhere between the Kepler and Hopper architectures.
