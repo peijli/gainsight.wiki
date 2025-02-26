@@ -1,56 +1,77 @@
-# Execution-based `ncu-nvbit` Backend
+# NCU Execution Profiler
 
-The `ncu-nvbit` backend uses the NVIDIA Nsight Compute CLI and NVBit to profile memory accesses in an application. 
-Two steps are required to profile an application using this backend:
+A tool for execution-based, kernel-level, runtime cache analysis using Nsight Compute and NVBit.
 
-- Run the application with the NVIDIA Nsight Compute CLI and NVBit to gather memory access information.
-- Use the Nsight Compute and NVBit reports to generate data lifetime information for each memory access in the application.
+## Description
 
-Note that the slow-down of the application runtime compared to running the application without instrumentation is around 40-50x.
+This script profiles a specified CUDA program using NVIDIA Nsight Compute CLI or NVBit. It allows the user to run Nsight Compute or NVBit on a given program with specified arguments and generates log files containing the profiling results.
 
-## Running Nsight Compute CLI and NVBit
-
-The `backends/ncu-nvbit/launch_ncu.py` script controls the execution for both the NVIDIA Nsight Compute CLI and the NVBit instrumentation tool to gather all the memory access information we need to infer kernel-level data lifetimes. Running the script with the `--ncu` and `--nvbit` flags will run the application with the NVIDIA Nsight Compute CLI and NVBit, respectively. You can also run the script with the `--dry-run` flag to run the application without any instrumentation.
+## Usage
 
 ```bash
-# Assuming working directory is the root of the repository
-python3 backend/python-scripts/launch_ncu.py --ncu --nvbit [application] [arguments]
+python3 ncu_exec.py [--dry-run] [--mangled] [--histogram] <program> <args>
 ```
 
-The script will run the application with the NVIDIA Nsight Compute CLI and NVBit, and save the Nsight Compute report to the `logs` directory. The script will also save the NVBit report to the `logs` directory if the `--nvbit` flag is used.
-The standard output of the Python script will contain the following information, assuming the root of the repository is at `/gainsight` and the application is `polybench-gemm`:
+## Pre-requisites
 
-```bash
-Check /gainsight/logs/polybench-gemm/polybench-gemm_2025-02-12_06-51-22.ncu-rep for the Nsight Compute report
-Check /gainsight/logs/polybench-gemm/polybench-gemm_2025-02-12_06-51-22.nvbit for the NVBit output
-```
+- The program must exist and be executable.
+- The PROJECT_ROOT and CUDA_INSTALL_PATH environment variables must be set to the project root directory and the CUDA installation path, respectively.
+- The Nsight Compute CLI must be installed and available.
+- The NVBit library must be compiled and available in the $PROJECT_ROOT/backend/ncu-nvbit directory.
 
-### Running Nsight Compute CLI and NVBit with a Python Executable
+## Arguments
 
-If you are running a Python script (i.e., a `.py` file) there are two ways to run the script with the `ncu-nvbit` backend:
+- `program`: The program to profile.
+- `args`: Arguments to pass to the program.
+- `--dry-run`: Print the command without running it (default: False)
+- `--mangled`: Use mangled kernel names (default: False)
+- `--histogram`: Generate histograms of the metrics (default: False)
 
-```bash
-# Assuming working directory is the root of the repository
-python3 backend/python-scripts/launch_ncu.py --ncu --nvbit python3 [script].py [arguments]
-python3 backend/python-scripts/launch_ncu.py --ncu --nvbit [script].py [arguments]
-```
+## Output
 
-Both commands will infer the correct Python interpreter to use with the `sys.executable` attribute in the script.
+The log files are saved under $PROJECT_ROOT/logs/<program_name> and contains the following files:
+- `<program_name>_<timestamp>.ncu-rep`: Nsight Compute report
+- `<program_name>_<timestamp>.nvbit`: NVBit log file
+- `<program_name>_<timestamp>.exec_ncu.log`: Nsight Compute CLI command output
+- `<program_name>_<timestamp>.kernels`: correspondence table between mangaled and unmangled kernel names
+- `<program_name>_<timestamp>.exec.csv`: computed metrics for each kernel
+- `<program_name>_<timestamp>.exec_l1.png`: L1 cache metrics plots
+- `<program_name>_<timestamp>.exec_l2.png`: L2 cache metrics plots
 
-## Running Frontend Scripts
+## Architecture Configuration
 
-The script at `frontend/ncu_frontend.py` consumes the Nsight Compute and NVBit reports to generate data lifetime information for each memory access in the application.
-Provide the path to the Nsight Compute report and the NVBit report as arguments to the script to generate the data lifetime information.
+The following GPU architecture parameters can be configured through environment variables:
+- `GPU_FREQ`: GPU frequency in MHz (default: 1095 MHz for Hopper GPU, 2235 MHz for Lovelace)
+- `L1_CACHE_SIZE`: L1 cache size in bytes (default: 256KB for Hopper, 128KB for Lovelace)
+- `L2_CACHE_SIZE`: L2 cache size in bytes (default: 50MB for Hopper, 72MB for Lovelace)
+- `SECTOR_SIZE`: Sector size in bytes (default: 32)
 
-```bash
-# Assuming working directory is the root of the repository
-python3 frontend/ncu_frontend.py logs/[application]/[application]_[timestamp].ncu-rep
-python3 frontend/ncu_frontend.py logs/[application]/[application]_[timestamp].nvbit
-```
+## Computed Metrics
 
-Either of the above commands should work as long as the `.ncu-rep` and `.nvbit` files are in the same directory and have the same timestamp in their filenames.
+For each kernel, the tool computes:
+- Kernel execution time
+- L1 cache metrics:
+  - Active time
+  - Read/write frequencies
+  - Lifetime
+  - Refreshes needed (based on 77μs retention time)
+  - Cache utilization
+- L2 cache metrics:
+  - Active time
+  - Read/write frequencies
+  - Lifetime
+  - Refreshes needed (based on 77μs retention time)
+  - Cache utilization
 
-## Using NVBit
+## Implementation Details
+
+The profiler works by:
+1. Running Nsight Compute to collect kernel execution metrics
+2. Running NVBit to track unique cache sectors accessed
+3. Computing derived metrics by combining both datasets
+4. Generating visualization and CSV output for analysis
+
+## Addendum: Running NVBit without the Python script
 
 If you want to use NVBit without the Python script, you can set the `CUDA_INJECTION64_PATH` environment variable to the path of the NVBit shared object file and run the application as you normally would.
 Note that the alternative of setting the `LD_PRELOAD` environment variable would not work if the application is a Python executable.
@@ -58,28 +79,4 @@ Note that the alternative of setting the `LD_PRELOAD` environment variable would
 ```bash
 # Assuming working directory is the root of the repository
 CUDA_INJECTION64_PATH=./backend/ncu-nvbit/ncu-nvbit.so [application]
-```
-
-## Runtime Slowdown for this Backend
-
-```bash
-(lt-prof) peli@tambe-server-1:~/mem_profiler/workloads/pytorch-examples/mnist$ time ~/mem_profiler/backend/ncu-cli/launch_ncu.sh $CONDA_PREFIX/bin/python3 main.py --dry-run --epochs=1
-Running program: /tools/miniconda3/envs/lt-prof/bin/python3 with arguments: main.py --dry-run --epochs=1
-Train Epoch: 1 [0/60000 (0%)]   Loss: 2.299824
-
-Test set: Average loss: 2.3642, Accuracy: 1053/10000 (11%)
-
-Check /home/peli/mem_profiler/logs/python3/python3_2024-12-23_06-35-35.csv for the Nsight Compute report
-
-real    1m59.740s
-user    0m26.829s
-sys     1m6.090s
-(lt-prof) peli@tambe-server-1:~/mem_profiler/workloads/pytorch-examples/mnist$ time python3 main.py --dry-run --epochs=1
-Train Epoch: 1 [0/60000 (0%)]   Loss: 2.299824
-
-Test set: Average loss: 2.3642, Accuracy: 1053/10000 (11%)
-
-real    0m4.671s
-user    0m10.162s
-sys     0m1.676s
 ```
