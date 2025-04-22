@@ -13,7 +13,7 @@ Once the correct logs are generated, the lifetime statistics and frontend report
 An example log file for a memory access on an NVIDIA GPU simulator might look like the following -- each part of the log will be explained in detail below.
 
 ```
-Processing kernel /home/peli/mem_profiler/logs/generate/traces/kernel-25.traceg
+Processing kernel $PROJECT_ROOT/logs/generate/traces/kernel-25.traceg
 -kernel name = _ZN8internal5gemvx6kernelIiiffffLb0ELb1ELb1ELb0ELi6ELb0E16cublasGemvParamsI30cublasGemvTensorStridedBatchedIKfES5_S3_IfEfEEENSt9enable_ifIXntT5_EvE4typeET11_
 -kernel id = 25
 GPGPU-Sim: Reconfigure L1 cache to 120KB
