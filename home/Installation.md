@@ -59,27 +59,6 @@ DOCKER_BUILDKIT=1 docker build --target base -t scr.svc.stanford.edu/tambe-lab/g
 Note that you will need to replace `[PATH TO SSH PRIVATE KEY]` with the path to your SSH private key that can grant you access to this repository.
 The build process will take about 20 minutes and requires about 33 GB of disk space.
 
-### Extra Data and Workload Downloads
-
-The Docker image does not contain all the data necessary to run the workloads under `workloads/accel-sim-benchmarks`. To download the necessary data, run the following command:
-
-```bash
-cd /gainsight/workloads/accel-sim-benchmarks
-make data -C ./src
-rm -rf all.gpgpu-sim-app-data.tgz
-``` 
-
-In the meantime, there are additional sample CUDA programs that can be downloaded to test the profiler. To download these programs, run the following command:
-
-```bash
-# Get CUDA samples manually to reduce size of Docker images
-cd /gainsight/workloads
-wget https://github.com/NVIDIA/cuda-samples/archive/refs/tags/v11.8.tar.gz
-tar -xzvf v11.8.tar.gz && rm -rf v11.8.tar.gz
-cd /gainsight/workloads/cuda-samples-11.8
-make -j$(nproc)
-```
-
 # Manual Installation
 
 Please follow the instructions carefully if you prefer a manual installation over the Docker method or if you need to develop or modify the code.
