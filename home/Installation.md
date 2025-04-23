@@ -1,23 +1,51 @@
-# Setting Up the Gainsight Repository
+Setting up everything needed for GainSight to work can be a long and tedious process, thus please read the instructions carefully and follow them step by step.
+We recommend using Docker to set up this project, but you may find it easier to set up the project manually if you are planning to contribute to the project.
 
-## Docker Installation
+There are also additional workloads not included in the GainSight submodule hierarchy or the Docker image that you can download and run.
+
+# Prerequisites
+
+- \*nix-based operating system with the x86_64 processor architecture. The following instructions are tailored for Ubuntu 22.04 with the apt package manager and the bash shell.
+- At least 33 GB of free disk space and at least 16 GB of DRAM.
+- NVIDIA GPU with architecture generations ranging from Kepler to Hopper.
+- Git with SSH access to the repository
+
+If you plan to use Docker, this project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
+Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
+
+If you are planning to build and run the tool from source, you will need to install CUDA Toolkit version 11.8 and NVIDIA Nsight Compute v2025.1.0.
+Please refer to the [NVIDIA CUDA Toolkit documentation](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html) for instructions on how to install the CUDA Toolkit and the [NVIDIA Nsight Compute documentation](https://developer.nvidia.com/tools-overview/nsight-compute/get-started) for instructions on how to install Nsight Compute.
+
+# Docker Installation
 
 Docker is the preferred method of running this project.
+You can access the container registry at <https://code.stanford.edu/tambe-lab/gainsight/container_registry/481>.
 
-### Tambe Lab Server
+## 1. Pulling a Prebuilt Docker Image
 
-If you are working on either `tambe-server-1` or `tambe-server-2`, you can skip the Docker build process and create containers directly from the prebuilt, locally hosted Docker image.
+A prebuilt Docker image is available on Stanford GitLab at [`scr.svc.stanford.edu/tambe-lab/gainsight:latest`](https://code.stanford.edu/tambe-lab/gainsight/container_registry/481).
+To pull the prebuilt Docker image, run the following command.
+Note that you will need a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) to log in to the Stanford GitLab container registry.
+
+```bash
+docker login scr.svc.stanford.edu
+# Enter your SUNet ID and generated personal access token when prompted
+docker pull scr.svc.stanford.edu/tambe-lab/gainsight:latest
+```
+
+## 2. Running the Docker Image
+
+Use the following command to run the Docker image.
 Note that the `--gpus all` flag is required to enable GPU acceleration, and the `--rm` flag is optional but recommended to remove the container after it is stopped; the `--it` flag is required to interact with the container through the terminal.
 
 ```bash
 docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
-# The working directory is /gainsight and the gainsight conda environment is already activated
+cd /gainsight && conda activate gainsight
 ```
 
-<!-- TODO: Setup CI/CD workflow to enable automatic build post commit hook -->
+## 3. Building the Docker Image
 
-### Building the Docker Image
-
+If you intend to contribute to the project, you will need to build the Docker image from source.
 This project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
 It is assumed that you are running a *nix-based operation system of the x86_64 architecture with an NVIDIA GPU from anywhere between the Kepler and Hopper architectures.
 Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
@@ -29,24 +57,7 @@ DOCKER_BUILDKIT=1 docker build --target base -t scr.svc.stanford.edu/tambe-lab/g
 ```
 
 Note that you will need to replace `[PATH TO SSH PRIVATE KEY]` with the path to your SSH private key that can grant you access to this repository.
-The build process will take about 10 minutes and requires about 33 GB of disk space.
-
-### Pulling a Prebuilt Docker Image
-
-> [!Warning]
-> This method is not recommended for use as the prebuilt Docker image is NOT up-to-date. Maybe this will change in the future if I get some sort of CI/CD pipeline set up.
-
-A prebuilt Docker image is available on Stanford GitLab at [`scr.svc.stanford.edu/tambe-lab/gainsight:latest`](https://code.stanford.edu/tambe-lab/gainsight/container_registry/481).
-To pull the prebuilt Docker image, run the following command.
-Note that you will need a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) to log in to the Stanford GitLab container registry.
-
-```bash
-docker login scr.svc.stanford.edu
-# Enter your SUNet ID and generated personal access token when prompted
-docker pull scr.svc.stanford.edu/tambe-lab/gainsight:latest
-docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
-cd /gainsight && conda activate gainsight
-```
+The build process will take about 20 minutes and requires about 33 GB of disk space.
 
 ### Extra Data and Workload Downloads
 
@@ -68,40 +79,247 @@ tar -xzvf v11.8.tar.gz && rm -rf v11.8.tar.gz
 cd /gainsight/workloads/cuda-samples-11.8
 make -j$(nproc)
 ```
- 
-## Cloning the Repository for Development
 
-It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. If you have already cloned the repository without the `--recursive` flag, you can run the following command to clone the submodules:
+# Manual Installation
+
+Please follow the instructions carefully if you prefer a manual installation over the Docker method or if you need to develop or modify the code.
+
+## 1. Install System Dependencies
 
 ```bash
-# If cloning for the first time
+# Update package lists
+sudo apt-get update && sudo apt-get -y upgrade
+
+# Install essential packages
+sudo apt-get -y install git openssh-client wget build-essential g++ vim \
+    cmake xutils-dev bison zlib1g-dev flex libglu1-mesa-dev libssl-dev \
+    libxml2-dev libboost-all-dev libxml2-dev freeglut3-dev libxmu-dev \
+    libxi-dev
+```
+
+## 2. Install CUDA and cuDNN
+
+If you haven't already installed CUDA 11.8 and cuDNN:
+
+1. Download CUDA 11.8 from [NVIDIA's website](https://developer.nvidia.com/cuda-11-8-0-download-archive)
+2. Follow the installation instructions provided by NVIDIA
+3. Install NVIDIA Nsight Compute 2025.1.0 from [NVIDIA's website](https://developer.nvidia.com/nsight-compute)
+   - Ensure you have the correct version for your system
+   - Follow the installation instructions provided by NVIDIA
+4. (Optional) Install cuDNN 9 for CUDA 11.8 following [NVIDIA's cuDNN installation guide](https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html)
+
+## 3. Set Up Conda Environment
+
+Follow the instructions on the [Anaconda website](https://docs.anaconda.com/anaconda/install/) to install Anaconda or Miniconda.
+
+Then create a conda environment for Gainsight.
+Note that the conda environment must be created with Python 3.12.
+
+```bash
+# Create a conda environment for Gainsight
+conda create -y -n gainsight python=3.12
+conda activate gainsight
+```
+
+It is assumed that the environment variable `CONDA_PREFIX` is set to the path of the conda environment.
+Manually set it if necessary.
+
+```bash
+# Set CONDA_PREFIX to the path of the conda environment
+export CONDA_PREFIX=$(conda info --base)/envs/gainsight
+```
+
+## 4. Clone the Repository
+
+It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. 
+
+```bash
+# Clone the repository with submodules
 git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
-# If you have already cloned the repository
-git submodule update --init --recursive
+cd gainsight
 ```
 
-## Conda Installation
-
-> [!Warning]
-> This installation method is considered deprecated and is not recommended for use. It is not guarenteed to work on almost any system other than the one it was originally developed on.
-
-This project uses conda to manage dependencies. To install the necessary dependencies, run the following commands:
+After cloning, please set up the `PROJECT_ROOT` environment variable to point to the root of the cloned repository.
+This is essential for the build process and for running the workloads since many other environment variables are set relative to this path.
 
 ```bash
-conda env create -f environment.yml
-conda activate mem_profiler
+# Set PROJECT_ROOT to the path of the cloned repository
+export PROJECT_ROOT=$(pwd)
 ```
 
-The environment will contain version 11.8 of the NVIDIA CUDA Toolkit.
-
-After installing the environment, you can setup relevant environment variables by running the following command:
+Also create a log directory to store the logs generated by the workloads.
 
 ```bash
-source setup.sh
+mkdir -p logs
 ```
 
-After you are done using the environment, you can deactivate it by running the following command:
+## 5. Set Up Environment Variables
+
+### 5.1. Set Up Environment Variables for CUDA and Nsight Compute
+
+First set `CUDA_INSTALL_PATH` and `PTXAS_CUDA_INSTALL_PATH` to the path where CUDA is installed.
+Also append the Python API for Nsight Compute to `PYTHONPATH` by adding the Nsight Compute install path to it.
+If you installed cuDNN in a previous step, set `CUDNN_PATH` to the path where cuDNN is installed.
 
 ```bash
-source deactivate.sh
+export CUDA_INSTALL_PATH=/usr/local/cuda-11.8
+export PTXAS_CUDA_INSTALL_PATH=/usr/local/cuda-11.8
+export CUDNN_PATH=/usr/include  # Optional
+```
+
+Since the path to Nsight Compute is variable on the version of the application, you will need to set an additional environment variable to point to the Nsight Compute version you installed.
+
+```bash
+export NCU_VERSION=$(ncu --version | grep "Version" | sed -E 's/Version ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+```
+
+### 5.2. Set up PATH and loader/linker variables
+
+Add the CUDA binaries to the system PATH and set Python to use the Nsight Compute Python API.
+
+```bash
+export PATH=${CUDA_INSTALL_PATH}/bin:${PATH}
+export PYTHONPATH=/opt/nvidia/nsight-compute/${NCU_VERSION}/extras/python:${PYTHONPATH}
+```
+
+Set the `LD_LIBRARY_PATH` and `LDFLAGS` environment variables to include the paths to the CUDA libraries and the conda environment libraries.
+
+```bash
+export LD_LIBRARY_PATH=$CUDA_INSTALL_PATH/lib64/stubs:$CUDA_INSTALL_PATH/lib64:$CUDA_INSTALL_PATH/lib:$CUDNN_PATH:/usr/lib/x86_64-linux-gnu:/usr/lib:$LD_LIBRARY_PATH
+export LDFLAGS="-L/usr/local/cuda/lib64/stubs/ -L$CUDA_INSTALL_PATH/lib64 -L$CUDA_INSTALL_PATH/lib -L$CUDNN_PATH -L/usr/lib/x86_64-linux-gnu -L/usr/lib"
+```
+
+### 5.3. Set up additional environment variables
+
+The following additional environment variables are required to point to various components of the GPU simulator backend.
+
+```bash
+export ACCELSIM_ROOT=$PROJECT_ROOT/backend/accel-sim/gpu-simulator
+export GPGPUSIM_ROOT=$PROJECT_ROOT/backend/accel-sim/gpu-simulator/gpgpu-sim
+export GPUAPPS_ROOT=$PROJECT_ROOT/workloads/accel-sim-benchmarks
+```
+
+## 6. Set Up Symbolic Links
+
+Certain components of the project require symbolic links to be set up for proper functionality, including but not limited to the dynamically linked libraries and the NVBit runtime.
+
+```bash
+# Navigate to project root
+cd $PROJECT_ROOT
+
+# Create symbolic links for NVBit
+rm -rf $PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/nvbit_release
+ln -sfn $PROJECT_ROOT/lib/nvbit_release $PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/nvbit_release
+ln -sfn $PROJECT_ROOT/lib/nvbit_release/core/libnvbit.a $PROJECT_ROOT/backend/ncu-nvbit/libnvbit.a
+
+# Create symbolic links for PyBind11
+rm -rf $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern/pybind11
+mkdir -p $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern
+ln -sfn $PROJECT_ROOT/lib/pybind11 $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern/pybind11
+
+# Create dynamic links for conda environment
+ln -sfn $CONDA_PREFIX/lib $CONDA_PREFIX/lib64
+# Create dynamic links for cuDNN if installed
+ln -sfn $CUDNN_PATH/lib $CUDNN_PATH/lib64
+```
+
+## 7. Install Python Dependencies
+
+```bash
+# Activate conda environment if not already activated
+conda activate gainsight
+
+# Install PyTorch with CUDA 11.8 support
+pip install torch torchdata torchtext torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+
+# Install other required packages
+pip install -I -r requirements.txt
+```
+
+## 8. Build Required Components
+
+Even though most of this project is written in Python, there are some components that require compilation, specifically the GPU simulator backend forked from the Accel-Sim project, as well as its various CUDA-based workloads.
+
+### 8.0. Build NVBit Runtime
+
+```bash
+cd $PROJECT_ROOT/backend/ncu-nvbit
+make -j$(nproc)
+```
+
+### 8.1. Build Accel-Sim Tracer
+
+```bash
+cd $PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit
+export BASH_ROOT=$PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit
+make -j$(nproc)
+
+# Set additional environment variables specific to the tracer
+export TRACER_PATH=$PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit
+export TRACER_TOOLS=$PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/tracer_tool
+export TRACER_LIB=$PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/tracer_tool/tracer_tool.so
+export TRACER_POST_PROCESS=$PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/tracer_tool/traces-processing/post-traces-processing
+```
+
+### 8.2. Build Accel-Sim
+
+```bash
+cd $PROJECT_ROOT/backend/accel-sim/gpu-simulator/
+source setup_environment.sh
+make -j$(nproc)
+```
+
+### 8.3. Build Polybench Benchmark Workloads
+
+The Polybench workloads are located in the `workloads/polybenchGpu/CUDA` directory. Clone the repository from <https://code.stanford.edu/tambe-lab/polybench-gpu.git> if it is not already present.
+Then compile the workloads using the provided script.
+
+```bash
+cd $PROJECT_ROOT/workloads/polybenchGpu/CUDA
+bash compileCodes.sh
+```
+
+# Downloading and Running Additional Workloads
+
+These additional workloads are not required for the main functionality of the project, are not included in the arXiv preprint artifacts, and are not fully tested to work.
+
+## CUDA Samples
+
+```bash
+cd $PROJECT_ROOT/workloads
+wget https://github.com/NVIDIA/cuda-samples/archive/refs/tags/v11.8.tar.gz
+tar -xzvf v11.8.tar.gz && rm -rf v11.8.tar.gz
+cd $PROJECT_ROOT/workloads/cuda-samples-11.8
+make -j$(nproc)
+```
+
+## Pytorch Examples
+
+`pytorch/examples` is a repository showcasing examples of using PyTorch. The goal is to have curated, short, few/no dependencies high quality examples that are substantially different from each other.
+You can clone our fork of the repository from <https://code.stanford.edu/tambe-lab/pytorch-examples.git>.
+
+```bash
+cd $PROJECT_ROOT/workloads
+git clone https://code.stanford.edu/tambe-lab/pytorch-examples.git
+```
+
+## Additional Accel-Sim Benchmarks
+
+Clone and build the additional Accel-Sim benchmarks as follows:
+
+```bash
+cd $PROJECT_ROOT/workloads
+git clone https://code.stanford.edu/tambe-lab/accel-sim-benchmarks.git
+cd accel-sim-benchmarks
+source ./src/setup_environment
+make all -i -j -C ./src
+```
+
+Some of the workloads in this repository require additional data files to run.
+To download the necessary data files, run the following command.
+Note that you need to have an additional 20 GB of free disk space to download the data files.
+
+```bash
+make data -C ./src
+rm -rf all.gpgpu-sim-app-data.tgz
 ```
