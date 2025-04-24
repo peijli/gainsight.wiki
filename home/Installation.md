@@ -50,14 +50,30 @@ This project was originally built with Docker version 27.3.1 and NVIDIA Containe
 It is assumed that you are running a *nix-based operation system of the x86_64 architecture with an NVIDIA GPU from anywhere between the Kepler and Hopper architectures.
 Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
 
-After installing Docker and the NVIDIA Container Toolkit, you can build the Docker image by running the following command. 
+Please first clone the repository and set the `PROJECT_ROOT` environment variable to point to the root of the cloned repository.
+It is essential to clone this repository with the `--recursive` flag to ensure that all submodules are cloned as well. 
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --target base -t scr.svc.stanford.edu/tambe-lab/gainsight --ssh default=[PATH TO SSH PRIVATE KEY] .
+# Clone the repository with submodules
+git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
+cd gainsight
 ```
 
-Note that you will need to replace `[PATH TO SSH PRIVATE KEY]` with the path to your SSH private key that can grant you access to this repository.
-The build process will take about 20 minutes and requires about 33 GB of disk space.
+After cloning, please set up the `PROJECT_ROOT` environment variable to point to the root of the cloned repository.
+This is essential for the build process and for running the workloads since many other environment variables are set relative to this path.
+
+```bash
+# Set PROJECT_ROOT to the path of the cloned repository
+export PROJECT_ROOT=$(pwd)
+```
+
+After installing Docker and the NVIDIA Container Toolkit, you can build the Docker image by running the following command from the root of the cloned repository.
+
+```bash
+DOCKER_BUILDKIT=1 docker build --target final -t gainsight:latest
+```
+
+The build process will take up to 1 hour and requires up to 64GB of disk space.
 
 # Manual Installation
 
