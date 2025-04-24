@@ -6,8 +6,9 @@ The backends are organized by the simulator or instrumentation tool they use, li
 
 The NVBit tool is forked from [release version 1.7](https://github.com/NVlabs/NVBit/releases/tag/1.7) 
 from NVIDIA Corporation. Additional changes to the forked code falls under the Apache 2.0 license.
-The Accel-Sim tool is forked from [commit 73f9fac](https://github.com/accel-sim/accel-sim-framework/commit/73f9fac68a1a717750da54d2d867c7524b47b4c3) from the Accel-Sim Framework repository.
-The GPGPU-Sim tool that Accel-Sim depends on is forked from [commit 667834](https://github.com/accel-sim/gpgpu-sim_distribution/commit/667834cfe5214523edd7769aeab77f91b7137686) from the GPGPU-Sim Distribution repository -- **note that later commits of the GPGPU-Sim repository introduced breaking changes to the Accel-Sim framework**.
+The Accel-Sim tool is forked from [version 1.3.0](https://github.com/accel-sim/accel-sim-framework/releases/tag/v1.3.0) of the Accel-Sim repository.
+The SCALE-Sim tool is forked from version 2 of the SCALE-Sim repository.
+The GPGPU-Sim tool that Accel-Sim depends on is forked from [version 4.2.1](https://github.com/gpgpu-sim/gpgpu-sim_distribution/releases/tag/v4.2.1) of the GPGPU-Sim repository.
 
 ## Narrative about Sampling
 

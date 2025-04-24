@@ -47,8 +47,6 @@ This is equivalent to 0.013056um^2.
 
 ### Hybrid and Oxide Gain Cells
 
-> TODO: talk to Lixian about sources for 5nm area estimations
-
 There are two distinct measurements of area for hybrid and oxide gain cells: silicon area and total area including oxide layers manufactured at BEOL processes.
 Especially in the case of oxide gain cells, the bit cells will not account for any silicon area since they are fabricated entirely in oxide.
 Only the peripheral circuits -- estimated to be 40% of the oxide gain cell area -- will be fabricated in silicon.

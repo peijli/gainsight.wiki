@@ -70,7 +70,7 @@ export PROJECT_ROOT=$(pwd)
 After installing Docker and the NVIDIA Container Toolkit, you can build the Docker image by running the following command from the root of the cloned repository.
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --target final -t gainsight:latest
+DOCKER_BUILDKIT=1 docker build --target final -t gainsight:latest .
 ```
 
 The build process will take up to 1 hour and requires up to 64GB of disk space.

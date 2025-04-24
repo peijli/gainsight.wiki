@@ -1,6 +1,6 @@
 # GainSight: Profile-Guided Design for Heterogeneous On-Chip Memories in Next-Generation AI Accelerators
 
-> Original author: @peli 
+> Original author: Peijing Li, peli@stanford.edu
 
 This repository contains the source code for the Gainsight project, which aims to profile memory access patterns in machine learning workloads to align program behavior with the characteristics of gain cell memories and other forms of emerging on-chip memory.
 
@@ -25,21 +25,21 @@ The `backend` directory contains the source code for various supported backends.
 Currently supported backends include:
 
 - `accel-sim`: A modified version of the Accel-Sim framework to simulate SASS traces from disassembled CUDA kernels to acquire fine-grained memory access information for the most precise profiling results. Slowdown of 6-7 orders of magnitude compared to real-time execution.
-- `ncu-cli`: Custom scripts to execute NVIDIA's Nsight Compute CLI tool to profile CUDA kernels and acquire memory access information. Slowdown of 1-2 orders of magnitude compared to execution without profiling.
+- `scale-sim`: A modified version of the SCALE-Sim-v2 framework to simulate systolic array accelerators for matrix algebra and machine learning workloads.
 - `python-scripts`: Custom Python scripts to work with the two aforementioned backends.
 
 ### Data Processing Frontend
 
-The `frontend` directory contains the source code for the frontend that processes the memory access information acquired from the backend and calculates the cache data lifetime and other relevant metrics.
-**TODO**: incorporate domain knowledge about gain cell memories to reason about data retention times and benefits of gain cell memories.
+The `frontend` directory contains the source code for the frontend that processes the memory access information acquired from the backend and calculates the cache data lifetime and other relevant metrics, and outputs JSON reports for each workload.
+The JSON files are then used to generate visualizations of the memory access patterns and data lifetimes in <https://gainsight.stanford.edu>.
 
 ### Workloads
 
 The `workloads` directory contains the source code for various workloads that can be used to test the profiler.
 Currently supported workloads include:
 
-- `accel-sim-benchmarks`: A curated list of benchmarks from the developers of Accel-Sim consisting of small workloads specifically designed for simulation-based profiling.
-- `pytorch-examples`: A collection of PyTorch examples that can be used to test the profiler on Python code.
+- `polybenchGpu`: A set of CUDA kernels from the Polybench benchmark suite.
+- `mlperf-hugging-face`: A set of models hosted on Hugging Face's Model Hub that are used in the MLPerf Inference benchmark suite.
 
 ### Libraries
 
