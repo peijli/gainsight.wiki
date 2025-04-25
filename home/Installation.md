@@ -28,8 +28,6 @@ To pull the prebuilt Docker image, run the following command.
 Note that you will need a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) to log in to the Stanford GitLab container registry.
 
 ```bash
-docker login scr.svc.stanford.edu
-# Enter your SUNet ID and generated personal access token when prompted
 docker pull scr.svc.stanford.edu/tambe-lab/gainsight:latest
 ```
 
