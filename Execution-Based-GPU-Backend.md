@@ -1,5 +1,8 @@
 # NCU Execution Profiler
 
+> [!warning]
+> The `backend/ncu-nvbit` tool that this profiler depends on was removed before the repository was archived. This page is kept for reference only.
+
 A tool for execution-based, kernel-level, runtime cache analysis using Nsight Compute and NVBit.
 
 ## Description

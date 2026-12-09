@@ -8,7 +8,7 @@ There are also additional workloads not included in the GainSight submodule hier
 - \*nix-based operating system with the x86_64 processor architecture. The following instructions are tailored for Ubuntu 22.04 with the apt package manager and the bash shell.
 - At least 33 GB of free disk space and at least 16 GB of DRAM.
 - NVIDIA GPU with architecture generations ranging from Kepler to Hopper.
-- Git with SSH access to the repository
+- Git (the repository and all of its submodules are public on GitHub, so no SSH key or account is needed), plus `wget` or `curl` and `bzip2` to download the NVBit core
 
 If you plan to use Docker, this project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
 Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
@@ -19,31 +19,12 @@ Please refer to the [NVIDIA CUDA Toolkit documentation](https://docs.nvidia.com/
 # Docker Installation
 
 Docker is the preferred method of running this project.
-You can access the container registry at <https://code.stanford.edu/tambe-lab/gainsight/container_registry/481>.
 
-## 1. Pulling a Prebuilt Docker Image
+> [!note]
+> Prebuilt images are no longer available: the images previously published to the Stanford Container Registry were retired. Build the image locally as described below.
 
-A prebuilt Docker image is available on Stanford GitLab at [`scr.svc.stanford.edu/tambe-lab/gainsight:latest`](https://code.stanford.edu/tambe-lab/gainsight/container_registry/481).
-To pull the prebuilt Docker image, run the following command.
-Note that you will need a [personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) to log in to the Stanford GitLab container registry.
+## 1. Building the Docker Image
 
-```bash
-docker pull scr.svc.stanford.edu/tambe-lab/gainsight:latest
-```
-
-## 2. Running the Docker Image
-
-Use the following command to run the Docker image.
-Note that the `--gpus all` flag is required to enable GPU acceleration, and the `--rm` flag is optional but recommended to remove the container after it is stopped; the `--it` flag is required to interact with the container through the terminal.
-
-```bash
-docker run --gpus all -it --rm scr.svc.stanford.edu/tambe-lab/gainsight:latest
-cd /gainsight && conda activate gainsight
-```
-
-## 3. Building the Docker Image
-
-If you intend to contribute to the project, you will need to build the Docker image from source.
 This project was originally built with Docker version 27.3.1 and NVIDIA Container Toolkit version 1.17.4.
 It is assumed that you are running a *nix-based operation system of the x86_64 architecture with an NVIDIA GPU from anywhere between the Kepler and Hopper architectures.
 Please refer to the [official Docker documentation](https://docs.docker.com/engine/install/) for instructions on how to install Docker and the [official NVIDIA Container Toolkit documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for instructions on how to install the NVIDIA Container Toolkit.
@@ -53,7 +34,7 @@ It is essential to clone this repository with the `--recursive` flag to ensure t
 
 ```bash
 # Clone the repository with submodules
-git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
+git clone --recursive https://github.com/peijli/gainsight.git
 cd gainsight
 ```
 
@@ -66,12 +47,23 @@ export PROJECT_ROOT=$(pwd)
 ```
 
 After installing Docker and the NVIDIA Container Toolkit, you can build the Docker image by running the following command from the root of the cloned repository.
+The build downloads NVIDIA's NVBit core from the official NVBit 1.7.4 release automatically (see [Fetch the NVBit Core](#6-fetch-the-nvbit-core-and-set-up-symbolic-links)).
 
 ```bash
 DOCKER_BUILDKIT=1 docker build --target final -t gainsight:latest .
 ```
 
 The build process will take up to 1 hour and requires up to 64GB of disk space.
+
+## 2. Running the Docker Image
+
+Use the following command to run the Docker image.
+Note that the `--gpus all` flag is required to enable GPU acceleration, and the `--rm` flag is optional but recommended to remove the container after it is stopped; the `-it` flag is required to interact with the container through the terminal.
+
+```bash
+docker run --gpus all -it --rm --cap-add=SYS_ADMIN gainsight:latest
+cd /gainsight && conda activate gainsight
+```
 
 # Manual Installation
 
@@ -87,7 +79,7 @@ sudo apt-get update && sudo apt-get -y upgrade
 sudo apt-get -y install git openssh-client wget build-essential g++ vim \
     cmake xutils-dev bison zlib1g-dev flex libglu1-mesa-dev libssl-dev \
     libxml2-dev libboost-all-dev libxml2-dev freeglut3-dev libxmu-dev \
-    libxi-dev
+    libxi-dev bzip2
 ```
 
 ## 2. Install CUDA and cuDNN
@@ -128,7 +120,7 @@ It is essential to clone this repository with the `--recursive` flag to ensure t
 
 ```bash
 # Clone the repository with submodules
-git clone --recursive git@code.stanford.edu:tambe-lab/gainsight.git
+git clone --recursive https://github.com/peijli/gainsight.git
 cd gainsight
 ```
 
@@ -192,7 +184,15 @@ export GPGPUSIM_ROOT=$PROJECT_ROOT/backend/accel-sim/gpu-simulator/gpgpu-sim
 export GPUAPPS_ROOT=$PROJECT_ROOT/workloads/accel-sim-benchmarks
 ```
 
-## 6. Set Up Symbolic Links
+## 6. Fetch the NVBit Core and Set Up Symbolic Links
+
+The `lib/nvbit_release` submodule ([peijli/NVBit](https://github.com/peijli/NVBit), branch `gainsight`) contains the NVBit tools used by GainSight, but not NVIDIA's proprietary NVBit core (`core/libnvbit.a` and its headers).
+Download the core from NVIDIA's official NVBit 1.7.4 release with the bundled script, which checks the archive's SHA-256 and extracts it into `lib/nvbit_release/core` (ignored by git).
+Running it means you accept the NVIDIA EULA in `lib/nvbit_release/EULA.txt`.
+
+```bash
+bash $PROJECT_ROOT/lib/nvbit_release/fetch_nvbit_core.sh
+```
 
 Certain components of the project require symbolic links to be set up for proper functionality, including but not limited to the dynamically linked libraries and the NVBit runtime.
 
@@ -203,7 +203,6 @@ cd $PROJECT_ROOT
 # Create symbolic links for NVBit
 rm -rf $PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/nvbit_release
 ln -sfn $PROJECT_ROOT/lib/nvbit_release $PROJECT_ROOT/backend/accel-sim/util/tracer_nvbit/nvbit_release
-ln -sfn $PROJECT_ROOT/lib/nvbit_release/core/libnvbit.a $PROJECT_ROOT/backend/ncu-nvbit/libnvbit.a
 
 # Create symbolic links for PyBind11
 rm -rf $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern/pybind11
@@ -233,13 +232,6 @@ pip install -I -r requirements.txt
 
 Even though most of this project is written in Python, there are some components that require compilation, specifically the GPU simulator backend forked from the Accel-Sim project, as well as its various CUDA-based workloads.
 
-### 8.0. Build NVBit Runtime
-
-```bash
-cd $PROJECT_ROOT/backend/ncu-nvbit
-make -j$(nproc)
-```
-
 ### 8.1. Build Accel-Sim Tracer
 
 ```bash
@@ -264,7 +256,7 @@ make -j$(nproc)
 
 ### 8.3. Build Polybench Benchmark Workloads
 
-The Polybench workloads are located in the `workloads/polybenchGpu/CUDA` directory. Clone the repository from <https://code.stanford.edu/tambe-lab/polybench-gpu.git> if it is not already present.
+The Polybench workloads are located in the `workloads/polybenchGpu/CUDA` directory. Clone the repository from <https://github.com/peijli/polybenchGpu.git> if it is not already present.
 Then compile the workloads using the provided script.
 
 ```bash
@@ -289,20 +281,21 @@ make -j$(nproc)
 ## Pytorch Examples
 
 `pytorch/examples` is a repository showcasing examples of using PyTorch. The goal is to have curated, short, few/no dependencies high quality examples that are substantially different from each other.
-You can clone our fork of the repository from <https://code.stanford.edu/tambe-lab/pytorch-examples.git>.
+GainSight's lightly modified fork of this repository was hosted on `code.stanford.edu` and has not been migrated, so clone the upstream repository instead:
 
 ```bash
 cd $PROJECT_ROOT/workloads
-git clone https://code.stanford.edu/tambe-lab/pytorch-examples.git
+git clone https://github.com/pytorch/examples.git pytorch-examples
 ```
 
 ## Additional Accel-Sim Benchmarks
 
-Clone and build the additional Accel-Sim benchmarks as follows:
+Clone and build the additional Accel-Sim benchmarks as follows.
+GainSight's fork (Accel-Sim Benchmarks) was hosted on `code.stanford.edu` and has not been migrated, so these commands use the upstream [GPU App Collection](https://github.com/accel-sim/gpu-app-collection) under the same directory name:
 
 ```bash
 cd $PROJECT_ROOT/workloads
-git clone https://code.stanford.edu/tambe-lab/accel-sim-benchmarks.git
+git clone https://github.com/accel-sim/gpu-app-collection.git accel-sim-benchmarks
 cd accel-sim-benchmarks
 source ./src/setup_environment
 make all -i -j -C ./src

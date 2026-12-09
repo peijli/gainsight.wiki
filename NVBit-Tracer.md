@@ -4,7 +4,7 @@ title: NVBit Tracer
 
 # Instructions on using tracer tool for Accel-sim
 
-* First insall the nvbit tool:
+* First insall the nvbit tool (set `PROJECT_ROOT` to the GainSight checkout first; `install_nvbit.sh` downloads NVIDIA's NVBit core into `$PROJECT_ROOT/lib/nvbit_release` with `fetch_nvbit_core.sh` and links it here):
     ```bash
     # Insall the nvbit
     ./install_nvbit.sh

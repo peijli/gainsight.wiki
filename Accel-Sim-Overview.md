@@ -24,14 +24,14 @@ in 2021 IEEE/ACM International Symposium on Microarchitecture (MICRO)
 
 ## Overview
 
-The code for the Accel-Sim and AccelWattch frameworks are in this repo. Accel-Sim 1.2 uses the [GPGPU-Sim 4.2](https://code.stanford.edu/tambe-lab/accel-sim/-/blob/dev/gpu-simulator/gpgpu-sim4.md) performance model, which was released as part of the original Accel-Sim paper. 
+The code for the Accel-Sim and AccelWattch frameworks are in this repo. Accel-Sim 1.2 uses the [GPGPU-Sim 4.2](https://github.com/peijli/accel-sim-framework/blob/dev/gpu-simulator/gpgpu-sim4.md) performance model, which was released as part of the original Accel-Sim paper. 
 Building the trace-based Accel-Sim will pull the right version of GPGPU-Sim 4.2 and the AccelWattch power model to use in Accel-Sim. 
 AccelWattch replaces the GPUWattch power model in GPGPU-Sim 4.2.
 
 There is an additional repo where we have collected a set of common GPU applications and a common infrastructure for building them with different versions of CUDA. 
 If you use/extend this app framework, it makes Accel-Sim easily usable with a few simple command lines. The instructions in this README will take you through how to use Accel-Sim with the apps in from this collection as well as just on your own, with your own apps.
 
-### [GPU App Collection](https://code.stanford.edu/tambe-lab/accel-sim-benchmarks.git)
+### [GPU App Collection](https://github.com/accel-sim/gpu-app-collection)
 
 AccelWattch microbenchmarks and AccelWattch validation set benchmarks are also included. For more information on these benchmarks, please look at our [MICRO 2021 paper](http://paragon.cs.northwestern.edu/papers/2021-MICRO-AccelWattch-Kandiah.pdf) and [AccelWattch MICRO'21 Artifact Manual](https://github.com/accel-sim/accel-sim-framework/blob/release-accelwattch/AccelWattch.md).
 
@@ -46,6 +46,8 @@ An NVBit tool for generating SASS traces from CUDA applications. Code for the to
 ```bash
 export CUDA_INSTALL_PATH=<your_cuda>
 export PATH=$CUDA_INSTALL_PATH/bin:$PATH
+export PROJECT_ROOT=<path_to_gainsight_checkout>
+# Downloads NVIDIA's NVBit core into $PROJECT_ROOT/lib/nvbit_release if needed, then links it
 ./util/tracer_nvbit/install_nvbit.sh
 make -C ./util/tracer_nvbit/
 ```
@@ -246,4 +248,4 @@ Note that *AccelWattch HW* and *AccelWattch HYBRID* configurations require hardw
 
 5. **Microbenchmarks and Quadratic Optimization Solver**: The source code for the microbenchmarks used for AccelWattch dynamic power modeling are located [here](https://github.com/accel-sim/gpu-app-collection/tree/release-accelwattch/src/cuda/accelwattch-ubench) and can be compiled by following the README [here](https://github.com/accel-sim/gpu-app-collection/tree/release-accelwattch). The Quadratic Optimization Solver MATLAB script is located at `./util/accelwattch/quadprog_solver.m`.
 
-6. **SASS to Power Component Mapping**: The header file `gpu-simulator/ISA_Def/accelwattch_component_mapping.h` contains the Accel-Sim instruction opcode to AccelWattch power component mapping and can be extended to support new SASS instructions for future architectures. Please look at the *opcode.h* files for respective GPU Architectures in the same directory `gpu-simulator/ISA_Def/` for SASS instruction to Accel-Sim opcode mapping.
+6. **SASS to Power Component Mapping**: The header file `gpu-simulator/ISA_Def/accelwattch_component_mapping.h` contains the Accel-Sim instruction opcode to AccelWattch power component mapping and can be extended to support new SASS instructions for future architectures. Please look at the *opcode.h* files for respective GPU Architectures in the same directory `gpu-simulator/ISA_Def/` for SASS instruction to Accel-Sim opcode mapping.

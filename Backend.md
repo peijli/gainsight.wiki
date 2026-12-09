@@ -1,11 +1,12 @@
 The `/backend` directory is a collection of backends that can be used to profile data lifetimes in applications. 
 The backends are organized by the simulator or instrumentation tool they use, listed below:
 
-- `ncu-nvbit`: NVIDIA Nsight Compute CLI with NVBit, providing kernel-level, coarse-grained memory access information by profiling execution on physical hardware.
+- `ncu-nvbit` (removed before the repository was archived; kept here for reference): NVIDIA Nsight Compute CLI with NVBit, providing kernel-level, coarse-grained memory access information by profiling execution on physical hardware.
 - `accel-sim`: Accel-Sim, a cycle-accurate simulator for NVIDIA GPUs, providing fine-grained memory access information by tracing SASS instructions on a simulated GPU.
 
-The NVBit tool is forked from [release version 1.7](https://github.com/NVlabs/NVBit/releases/tag/1.7) 
-from NVIDIA Corporation. Additional changes to the forked code falls under the Apache 2.0 license.
+The NVBit tools are forked from [release version 1.7.4](https://github.com/NVlabs/NVBit/releases/tag/v1.7.4) 
+from NVIDIA Corporation and live in the `lib/nvbit_release` submodule ([peijli/NVBit](https://github.com/peijli/NVBit), branch `gainsight`). Additional changes to the forked code falls under the Apache 2.0 license.
+NVIDIA's proprietary NVBit core (`libnvbit.a` and headers) is not stored in git; download it with `bash $PROJECT_ROOT/lib/nvbit_release/fetch_nvbit_core.sh` (see [Installation](Installation)).
 The Accel-Sim tool is forked from [version 1.3.0](https://github.com/accel-sim/accel-sim-framework/releases/tag/v1.3.0) of the Accel-Sim repository.
 The SCALE-Sim tool is forked from version 2 of the SCALE-Sim repository.
 The GPGPU-Sim tool that Accel-Sim depends on is forked from [version 4.2.1](https://github.com/gpgpu-sim/gpgpu-sim_distribution/releases/tag/v4.2.1) of the GPGPU-Sim repository.

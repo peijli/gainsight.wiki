@@ -68,7 +68,7 @@ Previous versions of GPGPU-Sim (3.2.0 to 4.1.0) included the [GPUWattch Energy m
 
 See Section 2 "INSTALLING, BUILDING and RUNNING GPGPU-Sim" below to get started.
 
-See file [CHANGES](https://code.stanford.edu/tambe-lab/gpgpu-sim/-/blob/dev/CHANGES) for updates in this and earlier versions.
+See file [CHANGES](https://github.com/peijli/gpgpu-sim/blob/dev/CHANGES) for updates in this and earlier versions.
 
 # GPGPU-SIM 4.x Performance Model
 
@@ -544,7 +544,7 @@ To update GPGPU-Sim you need git to be installed on your system. Below we
 assume that you ran the following command to get the source code of GPGPU-Sim:
 
 ```bash
-  git clone https://code.stanford.edu/peli/gpgpu-sim.git
+  git clone https://github.com/peijli/gpgpu-sim.git
 ```
 
 Since running the above command you have made local changes and we have
