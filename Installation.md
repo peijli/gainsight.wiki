@@ -93,7 +93,21 @@ If you haven't already installed CUDA 11.8 and cuDNN:
    - Follow the installation instructions provided by NVIDIA
 4. (Optional) Install cuDNN 9 for CUDA 11.8 following [NVIDIA's cuDNN installation guide](https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html)
 
-## 3. Set Up Conda Environment
+## 3. Install uv (or Set Up a Conda Environment)
+
+GainSight's Python environment is defined in `pyproject.toml` and `uv.lock` at the repository root and is managed with [uv](https://docs.astral.sh/uv/).
+One environment covers GainSight and every Python-using submodule: Accel-Sim's utility scripts, GPGPU-Sim's AerialVision, and the GainSight fork of SCALE-Sim v2.
+uv downloads Python 3.12 by itself, so no conda installation is needed.
+
+```bash
+# Install uv (see https://docs.astral.sh/uv/getting-started/installation/ for other methods)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+The environment itself is created in [step 7](#7-install-python-dependencies), after the repository is cloned.
+
+<details>
+<summary>Alternative: conda environment (what the Docker image uses)</summary>
 
 Follow the instructions on the [Anaconda website](https://docs.anaconda.com/anaconda/install/) to install Anaconda or Miniconda.
 
@@ -113,6 +127,8 @@ Manually set it if necessary.
 # Set CONDA_PREFIX to the path of the conda environment
 export CONDA_PREFIX=$(conda info --base)/envs/gainsight
 ```
+
+</details>
 
 ## 4. Clone the Repository
 
@@ -209,13 +225,41 @@ rm -rf $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern/pybind11
 mkdir -p $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern
 ln -sfn $PROJECT_ROOT/lib/pybind11 $PROJECT_ROOT/backend/accel-sim/gpu-simulator/extern/pybind11
 
-# Create dynamic links for conda environment
+# Create dynamic links for conda environment (only if you use conda; uv's .venv already has lib64)
 ln -sfn $CONDA_PREFIX/lib $CONDA_PREFIX/lib64
 # Create dynamic links for cuDNN if installed
 ln -sfn $CUDNN_PATH/lib $CUDNN_PATH/lib64
 ```
 
 ## 7. Install Python Dependencies
+
+With uv, run the following from the repository root (all submodules must be checked out, because SCALE-Sim v2 is installed from `backend/scalesim/scale-sim-v2` in editable mode):
+
+```bash
+cd $PROJECT_ROOT
+uv sync
+source .venv/bin/activate
+```
+
+`uv sync` creates `.venv` with Python 3.12 and the exact versions in `uv.lock`, including PyTorch built for CUDA 11.8 from the PyTorch wheel index.
+It installs every dependency group by default:
+
+| Group | Contents |
+|---|---|
+| (always) | Analysis stack (NumPy, pandas, SciPy, Matplotlib, seaborn, scikit-learn), Accel-Sim utility dependencies (PyYAML, psutil, Plotly, Kaleido), SCALE-Sim v2, and AerialVision dependencies (Pmw, PLY) |
+| `workloads` | PyTorch, torchvision, torchaudio, Transformers, Accelerate, Optimum, Diffusers and the Hugging Face Hub client, for `workloads/mlperf-hugging-face` |
+| `notebook` | JupyterLab, ipykernel, ipywidgets and librosa, for the notebooks under `notebook/` |
+| `pytorch-examples` | Packages from `requirements.txt` used only by the optional [PyTorch Examples](#pytorch-examples) workloads |
+
+Run `uv sync --no-default-groups` to install only the first row, or add `--group <name>` to select individual groups.
+Instead of activating `.venv`, you can also prefix commands with `uv run`.
+Once `setup.sh` exists (copied from `setup_template.sh`), it and the scripts under `scripts/` activate `.venv` automatically and fall back to conda when `.venv` does not exist.
+
+The Nsight Compute Python API (`ncu_report`) is not on PyPI; it comes from `PYTHONPATH` as set in [step 5.2](#52-set-up-path-and-loaderlinker-variables).
+`torchtext` and `torchdata` are not included: nothing in the repository imports them, and their final releases are incompatible with the PyTorch version that current Transformers requires.
+
+<details>
+<summary>Alternative: install into a conda environment with pip</summary>
 
 ```bash
 # Activate conda environment if not already activated
@@ -226,7 +270,12 @@ pip install torch torchdata torchtext torchvision torchaudio --index-url https:/
 
 # Install other required packages
 pip install -I -r requirements.txt
+
+# Install the GainSight fork of SCALE-Sim v2
+pip install -e backend/scalesim/scale-sim-v2
 ```
+
+</details>
 
 ## 8. Build Required Components
 

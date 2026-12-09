@@ -95,6 +95,9 @@ source ./gpu-simulator/setup_environment.sh
 make -j -C ./gpu-simulator/
 ```
 
+> [!note]
+> **In GainSight,** the packages in Accel-Sim's `requirements.txt` are part of the uv environment defined in GainSight's `pyproject.toml`: run `uv sync` in the GainSight repository root instead (see [Installation](Installation#7-install-python-dependencies)).
+
 This will produce an executable in `./gpu-simulator/bin/release/accel-sim.out`
 
 #### Simple example from bullet 1

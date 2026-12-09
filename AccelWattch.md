@@ -29,6 +29,10 @@ rm cuda_11.0.1_450.36.06_linux.run
 ```
 Note that we use python 2.7.18 by default for our python scripts unless explicitly specified with `#!/usr/bin/python3` at the top of a python script.
 
+> [!note]
+> **In GainSight,** the Python packages above (PyYAML, Plotly, psutil, pandas) are part of the uv environment defined in GainSight's `pyproject.toml`: run `uv sync` in the GainSight repository root instead (see [Installation](Installation#7-install-python-dependencies)).
+> The AccelWattch scripts in GainSight's Accel-Sim fork run under Python 3.
+
 
 ## Setting up validation benchmarks for AccelWattch
 ### Compiling benchmarks from gpu-app-collection repository
