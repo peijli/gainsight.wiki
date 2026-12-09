@@ -6,10 +6,10 @@ This repository contains the source code for the Gainsight project, which aims t
 
 ## Quick Start
 
-- Refer to the [installation guide](/home/Installation) for instructions on how to set up the project.
-- Refer to the [backend documentation](/home/Backend) for instructions on how to use the backend to profile memory access patterns.
-    - To profile a workload using a physical GPU, refer to the [execution-based backend documentation](/home/Backend/Execution-Based-GPU-Backend).
-    - To profile a workload using the Accel-Sim GPU simulation, refer to the [simulation-based backend documentation](/home/Backend/GPU-Simulation-Backend).
+- Refer to the [installation guide](Installation) for instructions on how to set up the project.
+- Refer to the [backend documentation](Backend) for instructions on how to use the backend to profile memory access patterns.
+    - To profile a workload using a physical GPU, refer to the [execution-based backend documentation](Execution-Based-GPU-Backend).
+    - To profile a workload using the Accel-Sim GPU simulation, refer to the [simulation-based backend documentation](GPU-Simulation-Backend).
 
 ## Abstract
 

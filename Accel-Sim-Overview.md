@@ -39,7 +39,7 @@ AccelWattch microbenchmarks and AccelWattch validation set benchmarks are also i
 
 ![Accel-Sim Overview](https://accel-sim.github.io/assets/img/accel-sim-crop.svg)
 
-### [**Accel-Sim Tracer**](home/Backend/GPU-Simulation-Backend/NVBit-Tracer)
+### [**Accel-Sim Tracer**](NVBit-Tracer)
 
 An NVBit tool for generating SASS traces from CUDA applications. Code for the tool lives in `./util/tracer_nvbit/`. To make the tool:
 
@@ -73,7 +73,7 @@ That's it. The traces for the short-running rodinia tests will be generated in:
 ./hw_run/traces/
 ```
 
-To extend the tracer, use other apps and understand what, exactly is going on, read [this](home/Backend/GPU-Simulation-Backend/NVBit-Tracer).
+To extend the tracer, use other apps and understand what, exactly is going on, read [this](NVBit-Tracer).
 
 For convenience, we have included a repository of pre-traced applications - to get all those traces, simply run:
 
@@ -85,7 +85,7 @@ and follow the instructions.
 
 ### Accel-Sim SASS Frontend and Simulation Engine
 
-A simulator frontend that consumes SASS traces and feeds them into a performance model. The initial release of Accel-Sim coincides with the release of [GPGPU-Sim 4.2](home/Backend/GPU-Simulation-Backend/GPGPU-4), which acts as the detailed performance model. To build the Accel-Sim simulator that uses the traces, do the following:
+A simulator frontend that consumes SASS traces and feeds them into a performance model. The initial release of Accel-Sim coincides with the release of [GPGPU-Sim 4.2](GPGPU-4), which acts as the detailed performance model. To build the Accel-Sim simulator that uses the traces, do the following:
 
 ```bash
 pip3 install -r requirements.txt
@@ -136,9 +136,9 @@ If you want to run the accel-sim.out executable command itself for specific work
 
 However, we encourage you to use our workload launch manager 'run_simulations' script as shown above, which will greatly simplify the simulation process and increase productivity.
 
-To understand what is going on and how to just run the simulator in isolation without the framework, read [this](home/Backend/GPU-Simulation-Backend/Job-Launch-Tool).
+To understand what is going on and how to just run the simulator in isolation without the framework, read [this](Job-Launch-Tool).
 
-To better understand the Accel-Sim front-end and the interface with GPGPU-Sim, read [this](home/Backend/GPU-Simulation-Backend/Interface).
+To better understand the Accel-Sim front-end and the interface with GPGPU-Sim, read [this](Interface).
 
 ### Accel-Sim Correlator
 

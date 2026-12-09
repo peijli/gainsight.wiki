@@ -297,7 +297,7 @@ http://www.hpl.hp.com/research/mcpat/micro09.pdf.
 
 # INSTALLING, BUILDING and RUNNING GPGPU-Sim
 
-The following instructions are superseded by that of [Accel-Sim](/home/Backend/GPU-Simulation-Backend).
+The following instructions are superseded by that of [Accel-Sim](GPU-Simulation-Backend).
 
 <details><summary>Installing GPGPU-Sim</summary>
 Assuming all dependencies required by GPGPU-Sim are installed on your system,
